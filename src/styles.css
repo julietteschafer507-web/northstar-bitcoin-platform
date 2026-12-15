@@ -1,0 +1,208 @@
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #07111f;
+  color: #f5f7fb;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 30px 20px;
+  background: linear-gradient(135deg, #07111f, #102b43);
+}
+
+.topbar {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 0;
+}
+
+.topbar h2 {
+  color: #e4bd72;
+  font-size: 23px;
+}
+
+.topbar span {
+  color: #b6c4d5;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  background: #1d3852;
+  color: white;
+  font-weight: bold;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+.hero {
+  max-width: 1100px;
+  margin: 65px auto 35px;
+}
+
+.eyebrow {
+  color: #e4bd72;
+  letter-spacing: 3px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  font-size: clamp(35px, 6vw, 60px);
+  max-width: 650px;
+  margin-bottom: 18px;
+}
+
+.hero > p:last-child {
+  color: #b6c4d5;
+  font-size: 17px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  margin: 40px auto;
+  padding: 30px;
+  border: 1px solid #29435a;
+  border-radius: 16px;
+  background: #102238;
+  box-shadow: 0 20px 50px #0005;
+}
+
+.auth-card h2 {
+  margin-bottom: 20px;
+}
+
+.mode-switch {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.mode-switch button {
+  flex: 1;
+}
+
+.auth-card form {
+  display: grid;
+  gap: 18px;
+}
+
+.auth-card label {
+  display: grid;
+  gap: 8px;
+  color: #d6e0eb;
+  font-size: 14px;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #38536b;
+  border-radius: 8px;
+  background: #071625;
+  color: white;
+  font-size: 16px;
+}
+
+.auth-card .primary {
+  background: #d8ad5f;
+  color: #101a27;
+  padding: 15px;
+}
+
+.auth-card small {
+  display: block;
+  color: #a9bacb;
+  line-height: 1.6;
+  margin-top: 18px;
+}
+
+.auth-card > p {
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard {
+  max-width: 1000px;
+  margin: 70px auto;
+}
+
+.dashboard h1 {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.dashboard > p {
+  color: #b6c4d5;
+  margin-bottom: 20px;
+}
+
+.nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 30px 0;
+}
+
+.panel {
+  padding: 30px;
+  border-radius: 14px;
+  border: 1px solid #29435a;
+  background: #102238;
+}
+
+.panel h2 {
+  color: #e4bd72;
+  margin-bottom: 15px;
+}
+
+.panel p {
+  color: #c5d0dc;
+  line-height: 1.7;
+}
+
+.notice {
+  margin-top: 25px;
+  color: #f0c879 !important;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    padding: 18px 14px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hero {
+    margin-top: 45px;
+  }
+
+  .auth-card {
+    padding: 22px;
+  }
+
+  .dashboard h1 {
+    font-size: 30px;
+  }
+}
