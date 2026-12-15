@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import { Analytics } from '@vercel/analytics/react';
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -190,6 +191,7 @@ export default function App() {
   if (session) {
     return (
       <main className="app-shell">
+        <Analytics />
         <header className="topbar">
           <div>
             <h1>Northstar Digital</h1>
@@ -234,6 +236,7 @@ export default function App() {
 
   return (
     <main className="app-shell">
+      <Analytics />
       <header className="topbar">
         <h1>Northstar Digital</h1>
         <span>Digital asset account portal</span>
