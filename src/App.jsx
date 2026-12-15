@@ -4,8 +4,8 @@ import { supabase } from './supabase';
 
 export default function App() {
   const [session, setSession] = useState(null);
-  const [mode, setMode] = useState('login');
   const [page, setPage] = useState('Overview');
+  const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,9 +20,7 @@ export default function App() {
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => {
-        setSession(newSession);
-      }
+      (_event, newSession) => setSession(newSession)
     );
 
     return () => listener.subscription.unsubscribe();
@@ -33,7 +31,7 @@ export default function App() {
     setMessage('');
 
     if (!supabase) {
-      setMessage('Authentication is not configured. Please check the project settings.');
+      setMessage('Authentication is not configured.');
       return;
     }
 
@@ -44,18 +42,16 @@ export default function App() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: {
-            data: { full_name: name }
-          }
+          options: { data: { full_name: name } }
         });
 
         if (error) throw error;
 
-        if (data.session) {
-          setMessage('Your account has been created successfully.');
-        } else {
-          setMessage('Registration successful. Please check your email and verify your account before signing in.');
-        }
+        setMessage(
+          data.session
+            ? 'Your account has been created.'
+            : 'Please check your email to verify your account.'
+        );
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -65,18 +61,42 @@ export default function App() {
         if (error) throw error;
       }
     } catch (error) {
-      setMessage(error.message || 'Something went wrong. Please try again.');
+      setMessage(error.message || 'Something went wrong.');
     } finally {
       setLoading(false);
     }
   }
 
   async function logout() {
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
+    if (supabase) await supabase.auth.signOut();
     setSession(null);
     setPage('Overview');
+  }
+
+  async function updateProfile(event) {
+    event.preventDefault();
+    setMessage('');
+
+    const { error } = await supabase.auth.updateUser({
+      data: { full_name: name }
+    });
+
+    setMessage(error ? error.message : 'Profile updated successfully.');
+  }
+
+  async function resetPassword() {
+    setMessage('');
+
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      session.user.email,
+      { redirectTo: window.location.origin }
+    );
+
+    setMessage(
+      error
+        ? error.message
+        : 'Password reset instructions have been sent to your email.'
+    );
   }
 
   const user = session?.user;
@@ -84,105 +104,129 @@ export default function App() {
 
   const pages = [
     'Overview',
-    'Deposits',
-    'Withdrawals',
-    'Activity',
-    'Profile',
-    'Security'
+    'Transactions',
+    'Notifications',
+    'Account Settings',
+    'Security Centre',
+    'Admin Management'
   ];
 
-  function pageContent() {
+  function renderPage() {
     switch (page) {
-      case 'Deposits':
+      case 'Transactions':
         return (
-          <section>
-            <h2>Deposits</h2>
-            <p>Deposit services are not enabled in this demonstration.</p>
-            <p>No Bitcoin wallet address or payment instructions are provided.</p>
-          </section>
-        );
-
-      case 'Withdrawals':
-        return (
-          <section>
-            <h2>Withdrawals</h2>
-            <p>Withdrawal services are not enabled in this demonstration.</p>
-            <p>No funds are held by this prototype.</p>
-          </section>
-        );
-
-      case 'Activity':
-        return (
-          <section>
-            <h2>Account activity</h2>
-            <p>You have no recorded transactions in this demonstration.</p>
-          </section>
-        );
-
-      case 'Profile':
-        return (
-          <section>
-            <h2>Profile</h2>
-            <div className="info-row">
-              <strong>Full name</strong>
-              <span>{fullName}</span>
+          <>
+            <h2>Transaction History</h2>
+            <p>Review your account activity here.</p>
+            <div className="notice">
+              No transactions have been recorded. This demonstration
+              does not process real deposits or withdrawals.
             </div>
+          </>
+        );
+
+      case 'Notifications':
+        return (
+          <>
+            <h2>Notifications</h2>
+            <div className="panel">
+              <strong>Welcome to Northstar Digital</strong>
+              <p>Your account dashboard is ready.</p>
+            </div>
+            <div className="notice">
+              You have no other notifications.
+            </div>
+          </>
+        );
+
+      case 'Account Settings':
+        return (
+          <>
+            <h2>Account Settings</h2>
+            <form onSubmit={updateProfile}>
+              <label>
+                Full name
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={fullName}
+                  required
+                />
+              </label>
+              <label>
+                Email address
+                <input value={user?.email || ''} disabled />
+              </label>
+              <button className="primary" type="submit">
+                Save changes
+              </button>
+            </form>
+          </>
+        );
+
+      case 'Security Centre':
+        return (
+          <>
+            <h2>Security Centre</h2>
             <div className="info-row">
-              <strong>Email address</strong>
+              <strong>Account email</strong>
               <span>{user?.email}</span>
             </div>
             <div className="info-row">
-              <strong>Account created</strong>
+              <strong>Email verification</strong>
               <span>
-                {user?.created_at
-                  ? new Date(user.created_at).toLocaleDateString()
-                  : 'Not available'}
+                {user?.email_confirmed_at ? 'Verified' : 'Pending'}
               </span>
             </div>
-          </section>
+            <p>Keep your password private and use a unique password.</p>
+            <button className="primary" onClick={resetPassword}>
+              Send password reset email
+            </button>
+          </>
         );
 
-      case 'Security':
+      case 'Admin Management':
         return (
-          <section>
-            <h2>Security</h2>
-            <p>Your account sign-in is handled through Supabase Authentication.</p>
-            <p>Use a strong, unique password and never share your login details.</p>
-            <button className="primary" onClick={logout}>
-              Sign out
-            </button>
-          </section>
+          <>
+            <h2>Admin Management</h2>
+            <div className="notice">
+              Administrative tools are not enabled yet.
+              Access must be protected by verified administrator
+              roles and server-side permissions before user
+              management can be activated.
+            </div>
+          </>
         );
 
       default:
         return (
-          <section>
-            <h2>Account overview</h2>
-            <p>Welcome to your Northstar Digital account, {fullName}.</p>
+          <>
+            <h2>Account Overview</h2>
+            <p>Welcome back, {fullName}.</p>
 
             <div className="summary-grid">
               <div className="summary-card">
-                <span>Account mode</span>
-                <strong>Demonstration</strong>
+                <span>Account status</span>
+                <strong>Registered</strong>
               </div>
-
+              <div className="summary-card">
+                <span>Email status</span>
+                <strong>
+                  {user?.email_confirmed_at ? 'Verified' : 'Pending'}
+                </strong>
+              </div>
               <div className="summary-card">
                 <span>Live assets held</span>
                 <strong>None</strong>
               </div>
-
-              <div className="summary-card">
-                <span>Transactions</span>
-                <strong>None recorded</strong>
-              </div>
             </div>
 
             <div className="notice">
-              This is a prototype account interface. It does not hold
-              cryptocurrency, accept deposits, process withdrawals or
-              provide investment returns.
+              Your Northstar Digital account interface is active.
+              This is a demonstration environment, not a live
+              investment or cryptocurrency service.
             </div>
-          </section>
+          </>
         );
     }
   }
@@ -193,7 +237,7 @@ export default function App() {
         <header className="topbar">
           <div>
             <h1>Northstar Digital</h1>
-            <p>Digital asset account portal</p>
+            <p>Digital Asset Account Portal</p>
           </div>
           <button className="secondary" onClick={logout}>
             Sign out
@@ -207,12 +251,15 @@ export default function App() {
             <p>{user?.email}</p>
           </div>
 
-          <nav className="nav-tabs" aria-label="Account navigation">
+          <nav className="nav-tabs" aria-label="Dashboard navigation">
             {pages.map((item) => (
               <button
                 key={item}
                 className={page === item ? 'active' : ''}
-                onClick={() => setPage(item)}
+                onClick={() => {
+                  setPage(item);
+                  setMessage('');
+                }}
               >
                 {item}
               </button>
@@ -220,12 +267,13 @@ export default function App() {
           </nav>
 
           <article className="panel">
-            {pageContent()}
+            {renderPage()}
+            {message && <p className="notice" role="status">{message}</p>}
           </article>
 
           <p className="notice">
-            Demonstration only. No real Bitcoin deposits, withdrawals
-            or investment services are available.
+            Demonstration only. No real financial transactions,
+            deposits, withdrawals or investment returns are available.
           </p>
         </div>
       </main>
@@ -236,15 +284,13 @@ export default function App() {
     <main className="app-shell">
       <header className="topbar">
         <h1>Northstar Digital</h1>
-        <span>Digital asset account portal</span>
+        <span>Digital Asset Account Portal</span>
       </header>
 
       <div className="hero">
         <span className="eyebrow">DIGITAL ASSET ACCOUNT</span>
         <h2>Manage your digital future.</h2>
-        <p>
-          Access your personal demonstration account.
-        </p>
+        <p>Access your personal account dashboard.</p>
       </div>
 
       <section className="auth-card">
@@ -258,7 +304,6 @@ export default function App() {
           >
             Sign in
           </button>
-
           <button
             className={mode === 'register' ? 'active' : ''}
             onClick={() => {
@@ -277,10 +322,9 @@ export default function App() {
             <label>
               Full name
               <input
-                type="text"
                 value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Enter your full name"
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your full name"
                 required
               />
             </label>
@@ -291,8 +335,8 @@ export default function App() {
             <input
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="Enter your email"
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Your email address"
               required
             />
           </label>
@@ -302,14 +346,14 @@ export default function App() {
             <input
               type="password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Enter your password"
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 8 characters"
               minLength={8}
               required
             />
           </label>
 
-          {message && <p className="notice" role="status">{message}</p>}
+          {message && <p className="notice">{message}</p>}
 
           <button className="primary" type="submit" disabled={loading}>
             {loading
@@ -321,7 +365,7 @@ export default function App() {
         </form>
 
         <p className="notice">
-          Demonstration only. Do not send cryptocurrency or money
+          Demonstration only. Do not send money or cryptocurrency
           to this prototype.
         </p>
       </section>
