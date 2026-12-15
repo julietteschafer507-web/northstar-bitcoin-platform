@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import { Analytics } from '@vercel/analytics/react';
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -228,6 +229,7 @@ export default function App() {
             or investment services are available.
           </p>
         </div>
+        <Analytics />
       </main>
     );
   }
@@ -325,6 +327,7 @@ export default function App() {
           to this prototype.
         </p>
       </section>
+      <Analytics />
     </main>
   );
 }
